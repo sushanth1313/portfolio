@@ -1,0 +1,39 @@
+:root {
+  /* Architectural Palette: Premium White, Silver, Chrome, Metallic Grey, Soft Black */
+  --color-bg-primary: #F7F8FA;
+  --color-bg-elevated: #FFFFFF;
+  --color-bg-gallery: #EFF1F4;
+  --color-surface-glass: rgba(255, 255, 255, 0.72);
+  --color-surface-chrome: linear-gradient(135deg, #FFFFFF 0%, #E7EAEE 48%, #CFD5DD 100%);
+  --color-silver-light: #E3E6EB;
+  --color-silver-mid: #C4C9D2;
+  --color-metallic-grey: #7B828E;
+  --color-metallic-dark: #4A505A;
+  --color-ink-primary: #141619;
+  --color-ink-secondary: #3A3F47;
+  --color-ink-muted: #6C737F;
+  --color-border-subtle: rgba(20, 22, 25, 0.08);
+  --color-border-chrome: rgba(20, 22, 25, 0.16);
+
+  /* Typography */
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Elevation & Glassmorphism */
+  --shadow-architectural: 0 20px 50px -20px rgba(20, 22, 25, 0.12);
+  --shadow-subtle: 0 4px 20px -4px rgba(20, 22, 25, 0.06);
+  --blur-glass: blur(18px);
+
+  /* Spacing & Layout */
+  --nav-height: 72px;
+  --radius-sm: 4px;
+  --radius-md: 10px;
+  --radius-pill: 9999px;
+
+  /* Motion */
+  --ease-architectural: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 220ms;
+  --duration-base: 480ms;
+  --duration-slow: 900ms;
+}
