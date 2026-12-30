@@ -1,35 +1,35 @@
 import portraitBwImg from '@assets/images/portrait-bw.png';
 
 /**
- * Verified personal & professional profile data for Sushanth Upadhya K.N.
+ * Verified personal & professional profile data for Sushanth Upadhya K N.
  * Privacy rule: Phone number is strictly excluded from the portfolio.
  */
 
 export const PROFILE = {
-  name: 'Sushanth Upadhya K.N.',
+  name: 'Sushanth Upadhya K N',
   firstName: 'Sushanth',
-  lastName: 'Upadhya K.N.',
+  lastName: 'Upadhya K N',
   monogram: 'SU',
-  headline: 'Full-Stack Developer | Backend Developer | AI/ML Enthusiast',
+  headline: 'Full Stack Developer | AI/ML Enthusiast',
   location: 'Mysuru, Karnataka, India',
   introduction: {
     short:
-      'Information Science and Engineering student building scalable full-stack applications, modular backend systems, and practical AI-powered software.',
+      'B.E. Information Science & Engineering student designing modular backend architectures, responsive full-stack web apps, and applied ML/AI systems.',
     paragraphs: [
-      'I am an Information Science and Engineering student passionate about building scalable web applications, backend systems, intelligent software, and AI-powered solutions.',
-      'I enjoy solving technical problems, developing full-stack applications, exploring machine learning, and building practical products that combine software engineering with intelligent technologies.',
-      'My technical focus spans backend architecture, real-time communication, data-driven applications, machine learning, and emerging AI technologies.',
+      'I build full-stack web applications and backend systems with a focus on clean API architecture, reliable data modeling, and practical machine learning integration.',
+      'My work spans Node.js/Express and Flask backends, React interfaces, geospatial valuation modeling in Scikit-learn, and real-time Gemini-grounded AI tools—backed by 180+ solved LeetCode problems in Java and Python.',
+      'At Seshadripuram Institute of Technology (CGPA 8.13), I serve as Technical Head of Velquorise, the ISE Department Technical Club, where I lead technical initiatives alongside building production-ready software.',
     ],
   },
   portrait: {
     src: portraitBwImg,
-    alt: 'Sushanth Upadhya K.N. — Black-and-white editorial executive portrait',
+    alt: 'Sushanth Upadhya K N — Black-and-white editorial executive portrait',
   },
   education: {
-    degree: 'Bachelor of Engineering — Information Science and Engineering',
+    degree: 'B.E. Information Science and Engineering',
     institution: 'Seshadripuram Institute of Technology',
     academicContext: 'Third Year (Expected Graduation: 2028)',
-    cgpa: '8.13 / 10',
+    cgpa: '8.13',
   },
   leadership: {
     role: 'Technical Head',
@@ -38,10 +38,10 @@ export const PROFILE = {
   },
   interests: [
     'Backend Architecture',
+    'Full-Stack Systems',
+    'Applied Machine Learning',
     'Real-Time Communication',
-    'Data-Driven Applications',
-    'Machine Learning',
-    'Emerging AI Technologies',
+    'Data-Driven Web Applications',
   ],
   certifications: [
     {

@@ -6,6 +6,8 @@ import { LandingHero } from '@components/Landing/LandingHero';
 import { HallwayHUD } from '@components/UI/HallwayHUD';
 import { RoomPanels } from '@components/UI/RoomPanels';
 import { ErrorBoundary } from '@components/UI/ErrorBoundary';
+import { Preloader } from '@components/LoadingScreen/Preloader';
+import { MagneticCursor } from '@components/UI/MagneticCursor';
 import { WORKING_SKILLS } from '@data/skills';
 import { PROJECTS } from '@data/projects';
 import { useReducedMotion } from '@hooks/useReducedMotion';
@@ -148,6 +150,9 @@ export default function App() {
   return (
     <ErrorBoundary>
       <div className="app-shell">
+        <Preloader reducedMotion={reducedMotion} />
+        <MagneticCursor reducedMotion={reducedMotion} />
+
         <ArchitecturalScene
           activeScene={activeScene}
           doorsOpen={doorsOpen}
@@ -172,6 +177,7 @@ export default function App() {
                 key="landing-hero"
                 onEnterExperience={handleEnterExperience}
                 onJumpToProjects={() => handleNavigate('projects')}
+                onJumpToContact={() => handleNavigate('contact')}
                 reducedMotion={reducedMotion}
               />
             )}

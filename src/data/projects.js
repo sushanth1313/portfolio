@@ -211,11 +211,11 @@ export const PROJECTS = [
     index: '06',
     title: 'Spy AI',
     shortTitle: 'Spy AI',
-    category: 'AI Assistant · Hackathon Winner',
-    badge: 'CodeStorm 2026 Winner',
+    category: 'AI Assistant · Hackathon Runner-Up',
+    badge: 'CodeStorm 2026 · 2nd Place',
     accentColor: '#242933',
     description:
-      'An AI chatbot application powered by Node.js, Express, and Google Gemini with live Google Search integration. Won first place at CodeStorm 2026.',
+      'An AI chatbot application powered by Node.js, Express, and Google Gemini with live Google Search integration. Secured 2nd Place (Runner-Up) at CodeStorm 2026.',
     problemStatement:
       'Rapid hackathon prototyping demands a fast, reliable conversational AI architecture capable of grounding answers with real-time web information.',
     solution:
@@ -231,10 +231,10 @@ export const PROJECTS = [
     features: [
       'Express backend integrating Gemini API with live Google Search grounding',
       'Clean ESM Node.js server architecture with static frontend delivery',
-      'Built and shipped under hackathon time constraints to win CodeStorm 2026',
+      'Built and shipped under hackathon time constraints to earn 2nd Place (Runner-Up) at CodeStorm 2026',
     ],
     contribution:
-      'Served as winning team leader and contributed approximately 80% of the end-to-end implementation.',
+      'Served as team leader and contributed approximately 80% of the end-to-end implementation.',
     links: {
       live: null,
       github: 'https://github.com/sushanth1313/spy-ai',

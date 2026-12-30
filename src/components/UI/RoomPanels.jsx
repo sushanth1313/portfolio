@@ -18,7 +18,8 @@ import {
 } from 'lucide-react';
 import { gsap } from '@animations/gsapConfig';
 import { PROFILE } from '@data/profile';
-import { WORKING_SKILLS, CURRENT_LEARNING_INTERESTS } from '@data/skills';
+import { WORKING_SKILLS, CS_FUNDAMENTALS, CURRENT_LEARNING_INTERESTS } from '@data/skills';
+import { ProjectPreviewCard } from '@components/UI/ProjectPreviewCard';
 import { PROJECTS } from '@data/projects';
 import { ACHIEVEMENTS } from '@data/achievements';
 
@@ -57,43 +58,66 @@ export function RoomPanels({
   const panelRef = useRef(null);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [contactForm, setContactForm] = useState({ name: '', subject: '', message: '' });
+  const [portraitTilt, setPortraitTilt] = useState({ rx: 0, ry: 0 });
 
-  // Choreographed GSAP room panel entrance (especially sequenced for About room)
+  // Choreographed GSAP room entrance timelines
   useEffect(() => {
     if (!panelRef.current || reducedMotion) return;
 
     const ctx = gsap.context(() => {
       if (activeScene === 'about') {
         const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+
+        // Beat 1: Museum portrait pedestal rises & mask reveals portrait smoothly
         tl.fromTo(
-          '.about-seq-header',
-          { opacity: 0, y: 18 },
-          { opacity: 1, y: 0, duration: 0.65 },
-          0.25
+          '.about-portrait-pedestal',
+          { opacity: 0, y: 26, scale: 0.96 },
+          { opacity: 1, y: 0, scale: 1, duration: 0.85 },
+          0.35
         )
           .fromTo(
+            '.about-portrait-mask',
+            { clipPath: 'inset(12% 0% 100% 0%)' },
+            { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.05, ease: 'power3.out' },
+            0.42
+          )
+          .fromTo(
+            '.about-portrait-sheen',
+            { xPercent: -130, opacity: 0 },
+            { xPercent: 140, opacity: 0.5, duration: 1.1, ease: 'power2.inOut' },
+            0.85
+          )
+          .to('.about-portrait-sheen', { opacity: 0, duration: 0.35 }, 1.75)
+          // Beat 2: Right-column About Me header & paragraphs sequence cleanly
+          .fromTo(
+            '.about-content-panel',
+            { opacity: 0, x: 28 },
+            { opacity: 1, x: 0, duration: 0.75 },
+            0.45
+          )
+          .fromTo(
             '.about-seq-bio',
-            { opacity: 0, y: 16 },
-            { opacity: 1, y: 0, duration: 0.65, stagger: 0.12 },
-            0.48
+            { opacity: 0, y: 14 },
+            { opacity: 1, y: 0, duration: 0.6, stagger: 0.11 },
+            0.68
           )
           .fromTo(
             '.about-seq-card',
-            { opacity: 0, y: 20, scale: 0.97 },
-            { opacity: 1, y: 0, scale: 1, duration: 0.7, stagger: 0.12 },
-            0.78
+            { opacity: 0, y: 18, scale: 0.97 },
+            { opacity: 1, y: 0, scale: 1, duration: 0.65, stagger: 0.12 },
+            0.94
           )
           .fromTo(
             '.about-seq-chip',
             { opacity: 0, y: 10 },
-            { opacity: 1, y: 0, duration: 0.45, stagger: 0.05 },
-            1.02
+            { opacity: 1, y: 0, duration: 0.42, stagger: 0.05 },
+            1.15
           );
       } else {
         gsap.fromTo(
           '.room-anim-item',
           { opacity: 0, y: 14 },
-          { opacity: 1, y: 0, duration: 0.55, stagger: 0.06, ease: 'power3.out', delay: 0.12 }
+          { opacity: 1, y: 0, duration: 0.55, stagger: 0.06, ease: 'power3.out', delay: 0.35 }
         );
       }
     }, panelRef);
@@ -103,6 +127,107 @@ export function RoomPanels({
 
   if (!['about', 'skills', 'projects', 'achievements', 'contact'].includes(activeScene)) {
     return null;
+  }
+
+  // SCENE 4: ABOUT ROOM — Guaranteed Collision-Free 2-Column Architectural Stage
+  if (activeScene === 'about') {
+    const handlePortraitMove = (e) => {
+      if (reducedMotion) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      const nx = (e.clientX - rect.left) / rect.width - 0.5;
+      const ny = (e.clientY - rect.top) / rect.height - 0.5;
+      setPortraitTilt({ rx: -ny * 5.5, ry: nx * 6.5 });
+    };
+
+    return (
+      <motion.section
+        ref={panelRef}
+        key="about-stage"
+        className="about-room-stage"
+        initial={reducedMotion ? false : { opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.45 }}
+        aria-label="About Sushanth Upadhya K.N."
+      >
+        {/* LEFT COLUMN: Large, Prominent Museum-Lit Black-Suit Portrait (Zero Overlap) */}
+        <div
+          className="about-portrait-pedestal ui-interactive"
+          onMouseMove={handlePortraitMove}
+          onMouseLeave={() => setPortraitTilt({ rx: 0, ry: 0 })}
+          style={{
+            transform: `perspective(1100px) rotateX(${portraitTilt.rx}deg) rotateY(${portraitTilt.ry}deg)`,
+          }}
+        >
+          <div className="about-portrait-chrome-frame">
+            <div className="about-portrait-gallery-light" aria-hidden="true" />
+            <div className="about-portrait-mask">
+              <img
+                src={PROFILE.portrait.src}
+                alt={PROFILE.portrait.alt}
+                className="about-portrait-img"
+              />
+              <div className="about-portrait-sheen" aria-hidden="true" />
+            </div>
+          </div>
+          <div className="about-portrait-plaque">
+            <span>{PROFILE.name.toUpperCase()}</span>
+            <span>{PROFILE.location.toUpperCase()}</span>
+          </div>
+        </div>
+
+        {/* RIGHT COLUMN: Dedicated Readable About Me Architectural Panel */}
+        <aside className="about-content-panel ui-interactive">
+          <div className="room-panel-scroll">
+            <RoomHeader
+              index="ROOM 01"
+              title="About Me"
+              subtitle={PROFILE.headline}
+              onBackToHallway={onBackToHallway}
+              onReturnEntrance={onReturnEntrance}
+            />
+
+            <div className="panel-section">
+              {PROFILE.introduction.paragraphs.map((text, idx) => (
+                <p key={idx} className="panel-body about-seq-bio">
+                  {text}
+                </p>
+              ))}
+            </div>
+
+            <div className="panel-grid-two">
+              <div className="panel-card about-seq-card">
+                <span className="card-kicker">LEADERSHIP</span>
+                <h4 className="card-title">
+                  {PROFILE.leadership.role} — {PROFILE.leadership.organization}
+                </h4>
+                <p className="card-text">{PROFILE.leadership.context}</p>
+              </div>
+
+              <div className="panel-card about-seq-card">
+                <span className="card-kicker">EDUCATION</span>
+                <h4 className="card-title">{PROFILE.education.degree}</h4>
+                <p className="card-text">{PROFILE.education.institution}</p>
+                <p className="card-meta">
+                  {PROFILE.education.academicContext} · CGPA {PROFILE.education.cgpa}
+                </p>
+              </div>
+            </div>
+
+            <div className="panel-section">
+              <span className="card-kicker about-seq-card">TECHNICAL INTERESTS</span>
+              <div className="chip-list">
+                {PROFILE.interests.map((interest) => (
+                  <span key={interest} className="skill-chip about-seq-chip">
+                    {interest}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </aside>
+      </motion.section>
+    );
   }
 
   const activeSkill =
@@ -138,77 +263,13 @@ export function RoomPanels({
     <motion.aside
       ref={panelRef}
       key={activeScene}
-      className={`room-panel ui-interactive ${activeScene === 'about' ? 'room-panel-about' : ''}`}
+      className="room-panel ui-interactive"
       initial={reducedMotion ? false : { opacity: 0, x: 34, scale: 0.985 }}
       animate={{ opacity: 1, x: 0, scale: 1 }}
       exit={reducedMotion ? { opacity: 0 } : { opacity: 0, x: 26, scale: 0.985 }}
-      transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.55, delay: reducedMotion ? 0 : 0.25, ease: [0.22, 1, 0.36, 1] }}
       aria-label={`${activeScene} room details`}
     >
-      {/* SCENE 4: ABOUT ROOM — Balanced Right Column (3D Portrait sits cleanly on Screen Left) */}
-      {activeScene === 'about' && (
-        <div className="room-panel-scroll">
-          <div className="about-seq-header">
-            <RoomHeader
-              index="ROOM 01"
-              title="About Me"
-              subtitle={PROFILE.headline}
-              onBackToHallway={onBackToHallway}
-              onReturnEntrance={onReturnEntrance}
-            />
-          </div>
-
-          {/* Mobile-only prominent portrait card (on desktop/tablet the 3D museum portrait fills the left half) */}
-          <div className="about-mobile-portrait about-seq-header">
-            <div className="about-mobile-portrait-frame">
-              <img src={PROFILE.portrait.src} alt={PROFILE.name} />
-            </div>
-            <div className="about-mobile-portrait-meta">
-              <h3 className="panel-subheading">{PROFILE.name}</h3>
-              <p className="panel-muted">{PROFILE.location}</p>
-            </div>
-          </div>
-
-          <div className="panel-section">
-            {PROFILE.introduction.paragraphs.map((text, idx) => (
-              <p key={idx} className="panel-body about-seq-bio">
-                {text}
-              </p>
-            ))}
-          </div>
-
-          <div className="panel-grid-two">
-            <div className="panel-card about-seq-card">
-              <span className="card-kicker">LEADERSHIP</span>
-              <h4 className="card-title">
-                {PROFILE.leadership.role} — {PROFILE.leadership.organization}
-              </h4>
-              <p className="card-text">{PROFILE.leadership.context}</p>
-            </div>
-
-            <div className="panel-card about-seq-card">
-              <span className="card-kicker">EDUCATION</span>
-              <h4 className="card-title">{PROFILE.education.degree}</h4>
-              <p className="card-text">{PROFILE.education.institution}</p>
-              <p className="card-meta">
-                {PROFILE.education.academicContext} · CGPA {PROFILE.education.cgpa}
-              </p>
-            </div>
-          </div>
-
-          <div className="panel-section">
-            <span className="card-kicker about-seq-card">TECHNICAL INTERESTS</span>
-            <div className="chip-list">
-              {PROFILE.interests.map((interest) => (
-                <span key={interest} className="skill-chip about-seq-chip">
-                  {interest}
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* SCENE 5: SKILLS ROOM (Preserved intact) */}
       {activeScene === 'skills' && (
         <div className="room-panel-scroll">
@@ -237,13 +298,27 @@ export function RoomPanels({
           </div>
 
           <div className="panel-card skill-focus-card room-anim-item">
-            <span className="card-kicker">CURRENT WORKING SKILLS</span>
+            <span className="card-kicker">CORE ENGINEERING DOMAIN</span>
             <h3 className="card-title-lg">{activeSkill.title}</h3>
-            <div className="chip-list">
-              {activeSkill.items.map((item) => (
-                <span key={item} className="skill-chip skill-chip-strong">
-                  {item}
-                </span>
+            {activeSkill.summary && <p className="card-text">{activeSkill.summary}</p>}
+            <div className="skill-matrix-grid">
+              {activeSkill.items.map((item, i) => (
+                <div key={item} className="skill-matrix-row">
+                  <span className="skill-matrix-idx">{`0${i + 1}`}</span>
+                  <span className="skill-matrix-name">{item}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="panel-card room-anim-item">
+            <span className="card-kicker">COMPUTER SCIENCE FUNDAMENTALS</span>
+            <div className="skill-matrix-grid skill-matrix-compact">
+              {CS_FUNDAMENTALS.map((item, i) => (
+                <div key={item} className="skill-matrix-row">
+                  <span className="skill-matrix-idx">{`CS${i + 1}`}</span>
+                  <span className="skill-matrix-name">{item}</span>
+                </div>
               ))}
             </div>
           </div>
@@ -325,6 +400,7 @@ export function RoomPanels({
             </div>
 
             <h3 className="project-detail-title">{activeProject.title}</h3>
+            <ProjectPreviewCard project={activeProject} />
             <p className="panel-body">{activeProject.description}</p>
 
             {activeProject.metrics && (
@@ -418,8 +494,8 @@ export function RoomPanels({
         <div className="room-panel-scroll">
           <RoomHeader
             index="ROOM 04"
-            title="Achievements & Certifications"
-            subtitle="Verified competitive engineering milestones, leadership, and credentials."
+            title="Experience & Achievements"
+            subtitle="Verified technical leadership, hackathon rankings, problem-solving milestones, and certifications."
             onBackToHallway={onBackToHallway}
             onReturnEntrance={onReturnEntrance}
           />

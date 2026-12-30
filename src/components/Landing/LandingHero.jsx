@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowRight, Download, FolderKanban } from 'lucide-react';
+import { ArrowRight, Download, FolderKanban, Mail } from 'lucide-react';
 import { gsap } from '@animations/gsapConfig';
 import { PROFILE } from '@data/profile';
 
@@ -19,6 +19,7 @@ import { PROFILE } from '@data/profile';
 export function LandingHero({
   onEnterExperience,
   onJumpToProjects,
+  onJumpToContact,
   reducedMotion,
 }) {
   const rootRef = useRef(null);
@@ -246,7 +247,7 @@ export function LandingHero({
                 onClick={onJumpToProjects}
               >
                 <FolderKanban size={15} />
-                <span>Projects</span>
+                <span>View Projects</span>
               </button>
               <a
                 className="btn-cinema-ghost"
@@ -254,8 +255,16 @@ export function LandingHero({
                 download="Sushanth_Upadhya_Resume.pdf"
               >
                 <Download size={15} />
-                <span>Resume</span>
+                <span>Download Resume</span>
               </a>
+              <button
+                type="button"
+                className="btn-cinema-ghost"
+                onClick={onJumpToContact}
+              >
+                <Mail size={15} />
+                <span>Contact Me</span>
+              </button>
             </div>
           </div>
 
@@ -266,11 +275,11 @@ export function LandingHero({
             </div>
             <div>
               <span className="cinema-meta-label">HACKATHON</span>
-              <span className="cinema-meta-val">CodeStorm 2026 Winner</span>
+              <span className="cinema-meta-val">CodeStorm 2026 · 2nd Place</span>
             </div>
             <div>
               <span className="cinema-meta-label">SIH</span>
-              <span className="cinema-meta-val">External Round Qualifier</span>
+              <span className="cinema-meta-val">Internal Round Qualifier</span>
             </div>
           </div>
         </div>

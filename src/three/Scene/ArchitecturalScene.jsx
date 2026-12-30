@@ -45,12 +45,12 @@ export function ArchitecturalScene({
       <Canvas
         shadows={!isMobile}
         dpr={dpr}
-        camera={{ fov: isMobile ? 52 : 42, near: 0.1, far: 140, position: [0, 2.2, 9.6] }}
+        camera={{ fov: isMobile ? 52 : 42, near: 0.1, far: 145, position: [0, 2.25, 9.6] }}
         gl={{
           antialias: !isMobile,
           powerPreference: 'high-performance',
           toneMapping: THREE.ACESFilmicToneMapping,
-          toneMappingExposure: 1.04,
+          toneMappingExposure: 1.05,
         }}
       >
         <Suspense fallback={null}>
@@ -58,6 +58,7 @@ export function ArchitecturalScene({
           <CameraRig
             activeScene={activeScene}
             hallwayProgress={hallwayProgress}
+            selectedSkillId={selectedSkillId}
             activeProjectId={activeProjectId}
             reducedMotion={reducedMotion}
           />
@@ -69,7 +70,7 @@ export function ArchitecturalScene({
             reducedMotion={reducedMotion}
           />
 
-          {/* Scene 3: Reflective Marble Hallway & 5 Physical Interactive Doors */}
+          {/* Scene 3: Reflective Marble Hallway & 5 Physical Interactive Double Doors */}
           <MainHallway
             activeScene={activeScene}
             onSelectRoom={onSelectRoom}
@@ -83,13 +84,15 @@ export function ArchitecturalScene({
             active={activeScene === 'skills'}
             selectedSkillId={selectedSkillId}
             onSelectSkill={onSelectSkill}
+            reducedMotion={reducedMotion}
           />
           <ProjectsRoom
             active={activeScene === 'projects'}
             activeProjectId={activeProjectId}
             onSelectProject={onSelectProject}
+            reducedMotion={reducedMotion}
           />
-          <AchievementsRoom active={activeScene === 'achievements'} />
+          <AchievementsRoom active={activeScene === 'achievements'} reducedMotion={reducedMotion} />
           <ContactRoom active={activeScene === 'contact'} reducedMotion={reducedMotion} />
         </Suspense>
       </Canvas>

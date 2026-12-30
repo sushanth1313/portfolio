@@ -2,73 +2,82 @@ import React from 'react';
 import { Environment, Lightformer } from '@react-three/drei';
 
 /**
- * Warm luxury architectural gallery lighting with high-contrast chrome reflections
- * and subtle architectural depth fog.
+ * Warm luxury architectural gallery lighting with high-contrast liquid-chrome reflections,
+ * subtle atmospheric perspective fog, and balanced key/fill contrast.
  */
 export function ArchitecturalLighting() {
   return (
     <>
-      <color attach="background" args={['#EAE8E4']} />
-      <fog attach="fog" args={['#EAE8E4', 24, 68]} />
+      <color attach="background" args={['#E9E7E2']} />
+      <fog attach="fog" args={['#E9E7E2', 26, 74]} />
 
-      <hemisphereLight args={['#FFFDF9', '#C9CDD4', 0.65]} />
+      <hemisphereLight args={['#FFFDF9', '#BFC5CE', 0.62]} />
 
       {/* Primary warm architectural daylight key */}
       <directionalLight
-        position={[10, 18, 12]}
-        intensity={1.55}
-        color="#FFF7EC"
+        position={[11, 20, 12]}
+        intensity={1.65}
+        color="#FFF7EB"
         castShadow
         shadow-mapSize={[1024, 1024]}
         shadow-camera-near={1}
-        shadow-camera-far={55}
-        shadow-camera-left={-18}
-        shadow-camera-right={18}
-        shadow-camera-top={18}
-        shadow-camera-bottom={-18}
-        shadow-bias={-0.0004}
+        shadow-camera-far={60}
+        shadow-camera-left={-20}
+        shadow-camera-right={20}
+        shadow-camera-top={20}
+        shadow-camera-bottom={-20}
+        shadow-bias={-0.00035}
       />
 
-      {/* Cool silver counter-fill for crisp metallic contrast */}
-      <directionalLight position={[-12, 8, -14]} intensity={0.55} color="#D8E2F0" />
+      {/* Cool silver counter-fill for razor-sharp chrome & marble edge separation */}
+      <directionalLight position={[-14, 9, -14]} intensity={0.62} color="#D4E0F2" />
 
-      {/* Warm interior atrium glow visible as the double doors swing open */}
-      <pointLight position={[0, 4.2, -4]} intensity={12} distance={18} decay={2} color="#FFF3E0" />
-      <pointLight position={[0, 4.2, -16]} intensity={12} distance={20} decay={2} color="#FFF5E6" />
-      <pointLight position={[0, 4.2, -28]} intensity={12} distance={20} decay={2} color="#FFF3E0" />
+      {/* Warm interior atrium pools along the corridor axis */}
+      <pointLight position={[0, 4.8, -4]} intensity={13} distance={19} decay={2} color="#FFF3DF" />
+      <pointLight position={[0, 4.8, -16]} intensity={13} distance={20} decay={2} color="#FFF5E6" />
+      <pointLight position={[0, 4.8, -28]} intensity={13} distance={20} decay={2} color="#FFF3DF" />
 
-      {/* Studio architectural reflection environment for realistic chrome & brushed silver */}
+      {/* High-contrast studio architectural reflection environment for realistic chrome & glass */}
       <Environment resolution={256} frames={1}>
         <Lightformer
           form="rect"
-          intensity={3.0}
-          position={[0, 10, 4]}
+          intensity={3.4}
+          position={[0, 11, 4]}
           rotation={[Math.PI / 2, 0, 0]}
-          scale={[16, 10, 1]}
+          scale={[18, 12, 1]}
           color="#FFFBF2"
         />
         <Lightformer
           form="rect"
-          intensity={2.0}
-          position={[-10, 4, 2]}
+          intensity={2.4}
+          position={[-10, 4.5, 2]}
           rotation={[0, Math.PI / 2, 0]}
-          scale={[14, 5, 1]}
-          color="#DCE4F0"
+          scale={[16, 4.5, 1]}
+          color="#DAE4F2"
         />
         <Lightformer
           form="rect"
-          intensity={1.8}
-          position={[10, 4, -6]}
+          intensity={2.1}
+          position={[10, 4.5, -6]}
           rotation={[0, -Math.PI / 2, 0]}
-          scale={[14, 5, 1]}
-          color="#F5EDE2"
+          scale={[16, 4.5, 1]}
+          color="#F7EFE2"
         />
+        {/* Crisp dark architectural contrast strips so chrome surfaces show liquid speculars */}
         <Lightformer
           form="rect"
-          intensity={0.5}
-          position={[0, 2, -12]}
-          scale={[12, 4, 1]}
-          color="#262A32"
+          intensity={0.35}
+          position={[0, 2, -14]}
+          scale={[14, 5, 1]}
+          color="#141820"
+        />
+        <Lightformer
+          form="ring"
+          intensity={2.2}
+          position={[0, 9, -10]}
+          rotation={[Math.PI / 2, 0, 0]}
+          scale={6}
+          color="#FFFFFF"
         />
       </Environment>
     </>
