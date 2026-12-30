@@ -12,7 +12,13 @@ const NAV_ITEMS = [
   { id: 'contact', label: 'Contact' },
 ];
 
-export function Navbar({ activeScene, onNavigate, reducedMotion = false }) {
+export function Navbar({
+  activeScene,
+  onNavigate,
+  onPreloadScene,
+  visible = true,
+  reducedMotion = false,
+}) {
   const [menuOpen, setMenuOpen] = useState(false);
   const isCinema = activeScene === 'landing';
 
@@ -21,13 +27,15 @@ export function Navbar({ activeScene, onNavigate, reducedMotion = false }) {
     onNavigate(sceneId);
   };
 
+  if (!visible) return null;
+
   return (
     <motion.header
       className={`top-nav ui-interactive ${isCinema ? 'top-nav-cinema' : ''}`}
       role="banner"
-      initial={reducedMotion ? false : { opacity: 0, y: -14 }}
+      initial={reducedMotion ? false : { opacity: 0, y: -12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.9, delay: isCinema ? 1.15 : 0, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
     >
       <div className="top-nav-inner">
         <button
@@ -37,7 +45,7 @@ export function Navbar({ activeScene, onNavigate, reducedMotion = false }) {
           aria-label="Return to home landing page"
         >
           <span className="nav-monogram">{PROFILE.monogram}</span>
-          <span className="nav-brand-name">Sushanth Upadhya K.N.</span>
+          <span className="nav-brand-name">{PROFILE.name}</span>
         </button>
 
         <nav className="nav-links" aria-label="Primary portfolio navigation">
@@ -51,9 +59,18 @@ export function Navbar({ activeScene, onNavigate, reducedMotion = false }) {
                 type="button"
                 className={`nav-link ${isCurrent ? 'is-active' : ''}`}
                 onClick={() => handleNav(item.id)}
+                onMouseEnter={() => item.id !== 'landing' && onPreloadScene?.()}
+                onFocus={() => item.id !== 'landing' && onPreloadScene?.()}
                 aria-current={isCurrent ? 'page' : undefined}
               >
-                {item.label}
+                <span className="nav-link-label">{item.label}</span>
+                {isCurrent && (
+                  <motion.span
+                    layoutId="nav-active-indicator"
+                    className="nav-active-line"
+                    transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                  />
+                )}
               </button>
             );
           })}

@@ -21,23 +21,23 @@ export function Preloader({ reducedMotion = false }) {
 
     tl.fromTo(
       textRef.current,
-      { opacity: 0, y: 12 },
-      { opacity: 1, y: 0, duration: 0.36, ease: 'power3.out' }
+      { opacity: 0.4, y: 8 },
+      { opacity: 1, y: 0, duration: 0.22, ease: 'power3.out' }
     )
       .fromTo(
         barRef.current,
         { scaleX: 0 },
-        { scaleX: 1, duration: 0.58, ease: 'power2.inOut' },
-        '-=0.14'
+        { scaleX: 1, duration: 0.34, ease: 'power2.inOut' },
+        '-=0.1'
       )
       .to(
         curtainRef.current,
         {
           yPercent: -100,
-          duration: 0.68,
+          duration: 0.44,
           ease: 'power4.inOut',
         },
-        '+=0.08'
+        '+=0.02'
       );
 
     return () => tl.kill();

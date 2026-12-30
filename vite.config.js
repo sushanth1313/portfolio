@@ -19,12 +19,40 @@ export default defineConfig({
   build: {
     target: 'es2020',
     sourcemap: false,
+    chunkSizeWarningLimit: 700,
+    cssCodeSplit: true,
+    modulePreload: {
+      resolveDependencies: (_url, deps) =>
+        deps.filter(
+          (dep) =>
+            !dep.includes('three-core') &&
+            !dep.includes('r3f-ecosystem') &&
+            !dep.includes('ArchitecturalScene')
+        ),
+    },
     rollupOptions: {
       output: {
-        manualChunks: {
-          'three-core': ['three'],
-          'r3f-ecosystem': ['@react-three/fiber', '@react-three/drei'],
-          'motion-libs': ['framer-motion', 'gsap'],
+        manualChunks(id) {
+          if (id.includes('preload-helper')) return 'react-vendor';
+          if (id.includes('node_modules/three/')) return 'three-core';
+          if (
+            id.includes('node_modules/@react-three/fiber') ||
+            id.includes('node_modules/@react-three/drei')
+          ) {
+            return 'r3f-ecosystem';
+          }
+          if (
+            id.includes('node_modules/framer-motion') ||
+            id.includes('node_modules/gsap')
+          ) {
+            return 'motion-libs';
+          }
+          if (
+            id.includes('node_modules/react/') ||
+            id.includes('node_modules/react-dom/')
+          ) {
+            return 'react-vendor';
+          }
         },
       },
     },

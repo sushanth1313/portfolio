@@ -9,6 +9,8 @@ import * as THREE from 'three';
 let cachedMarble = null;
 let cachedMetal = null;
 let cachedFluted = null;
+const marbleRepeatCache = new Map();
+const flutedRepeatCache = new Map();
 
 function makeNoise(seed = 1) {
   let s = seed % 2147483647;
@@ -102,6 +104,11 @@ export function getMarbleTextures(repeatX = 4, repeatY = 4) {
     cachedMarble = { map, roughnessMap };
   }
 
+  const key = `${repeatX}x${repeatY}`;
+  if (marbleRepeatCache.has(key)) {
+    return marbleRepeatCache.get(key);
+  }
+
   const mapClone = cachedMarble.map.clone();
   mapClone.repeat.set(repeatX, repeatY);
   mapClone.needsUpdate = true;
@@ -110,7 +117,9 @@ export function getMarbleTextures(repeatX = 4, repeatY = 4) {
   roughClone.repeat.set(repeatX, repeatY);
   roughClone.needsUpdate = true;
 
-  return { map: mapClone, roughnessMap: roughClone };
+  const pair = { map: mapClone, roughnessMap: roughClone };
+  marbleRepeatCache.set(key, pair);
+  return pair;
 }
 
 export function getBrushedMetalTextures() {
@@ -168,8 +177,15 @@ export function getFlutedWallTextures(repeatX = 6, repeatY = 2) {
     cachedFluted = { map };
   }
 
+  const key = `${repeatX}x${repeatY}`;
+  if (flutedRepeatCache.has(key)) {
+    return flutedRepeatCache.get(key);
+  }
+
   const clone = cachedFluted.map.clone();
   clone.repeat.set(repeatX, repeatY);
   clone.needsUpdate = true;
-  return { map: clone };
+  const result = { map: clone };
+  flutedRepeatCache.set(key, result);
+  return result;
 }

@@ -1,5 +1,3 @@
-import portraitBwImg from '@assets/images/portrait-bw.png';
-
 /**
  * Verified personal & professional profile data for Sushanth Upadhya K N.
  * Privacy rule: Phone number is strictly excluded from the portfolio.
@@ -22,7 +20,12 @@ export const PROFILE = {
     ],
   },
   portrait: {
-    src: portraitBwImg,
+    src: '/portrait-bw.webp',
+    avif: '/portrait-bw.avif',
+    webp: '/portrait-bw.webp',
+    fallback: '/portrait-bw.png',
+    width: 1229,
+    height: 1280,
     alt: 'Sushanth Upadhya K N — Black-and-white editorial executive portrait',
   },
   education: {

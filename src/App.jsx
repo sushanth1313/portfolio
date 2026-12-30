@@ -1,18 +1,24 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
-import { ArchitecturalScene } from '@three/Scene/ArchitecturalScene';
 import { Navbar } from '@components/Navigation/Navbar';
 import { LandingHero } from '@components/Landing/LandingHero';
-import { HallwayHUD } from '@components/UI/HallwayHUD';
-import { RoomPanels } from '@components/UI/RoomPanels';
 import { ErrorBoundary } from '@components/UI/ErrorBoundary';
-import { Preloader } from '@components/LoadingScreen/Preloader';
 import { MagneticCursor } from '@components/UI/MagneticCursor';
 import { WORKING_SKILLS } from '@data/skills';
 import { PROJECTS } from '@data/projects';
 import { useReducedMotion } from '@hooks/useReducedMotion';
 import { useWebGLSupport } from '@hooks/useWebGLSupport';
 import { useIsMobile } from '@hooks/useIsMobile';
+
+// Lazy-load 3D WebGL scene and room/hallway UI so initial JS bundle stays minimal
+const loadArchitecturalScene = () => import('@three/Scene/ArchitecturalScene');
+const ArchitecturalScene = lazy(loadArchitecturalScene);
+const HallwayHUD = lazy(() =>
+  import('@components/UI/HallwayHUD').then((m) => ({ default: m.HallwayHUD }))
+);
+const RoomPanels = lazy(() =>
+  import('@components/UI/RoomPanels').then((m) => ({ default: m.RoomPanels }))
+);
 
 const ROOM_HALLWAY_PROGRESS = {
   about: 0.16,
@@ -28,13 +34,34 @@ export default function App() {
   const isMobile = useIsMobile();
 
   const [activeScene, setActiveScene] = useState('landing');
+  const [introComplete, setIntroComplete] = useState(false);
+  const [hasPlayedIntro, setHasPlayedIntro] = useState(false);
   const [doorsOpen, setDoorsOpen] = useState(false);
+  const [bridgeKey, setBridgeKey] = useState(0);
   const [hallwayProgress, setHallwayProgress] = useState(0);
   const [selectedSkillId, setSelectedSkillId] = useState(WORKING_SKILLS[0].id);
   const [activeProjectId, setActiveProjectId] = useState(PROJECTS[0].id);
+  const [sceneReady, setSceneReady] = useState(false);
 
   const timersRef = useRef([]);
   const touchStartYRef = useRef(null);
+
+  const preloadScene = useCallback(() => {
+    setSceneReady(true);
+    loadArchitecturalScene();
+  }, []);
+
+  // Defer 3D WebGL canvas mount until browser idle after initial homepage & portrait paint
+  useEffect(() => {
+    if (sceneReady) return;
+    const trigger = () => setSceneReady(true);
+    if ('requestIdleCallback' in window) {
+      const id = window.requestIdleCallback(trigger, { timeout: 1400 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const timer = window.setTimeout(trigger, 900);
+    return () => window.clearTimeout(timer);
+  }, [sceneReady]);
 
   const clearTimers = () => {
     timersRef.current.forEach((id) => window.clearTimeout(id));
@@ -51,6 +78,8 @@ export default function App() {
    */
   const handleEnterExperience = useCallback(() => {
     clearTimers();
+    setSceneReady(true);
+    setIntroComplete(true);
     setActiveScene('entrance');
     setDoorsOpen(false);
     setHallwayProgress(0);
@@ -63,11 +92,11 @@ export default function App() {
 
     const t1 = window.setTimeout(() => {
       setDoorsOpen(true);
-    }, 420);
+    }, 520);
 
     const t2 = window.setTimeout(() => {
       setActiveScene('hallway');
-    }, 1550);
+    }, 1820);
 
     timersRef.current = [t1, t2];
   }, [reducedMotion]);
@@ -81,12 +110,15 @@ export default function App() {
       setActiveScene('landing');
       return;
     }
+    if (activeScene === 'landing' && !reducedMotion) setBridgeKey((k) => k + 1);
+    setSceneReady(true);
+    setIntroComplete(true);
     setDoorsOpen(true);
     if (ROOM_HALLWAY_PROGRESS[sceneId] !== undefined) {
       setHallwayProgress(ROOM_HALLWAY_PROGRESS[sceneId]);
     }
     setActiveScene(sceneId);
-  }, []);
+  }, [activeScene, reducedMotion]);
 
   // Scroll wheel, touch-drag & keyboard locomotion down the architectural hallway
   useEffect(() => {
@@ -150,25 +182,37 @@ export default function App() {
   return (
     <ErrorBoundary>
       <div className="app-shell">
-        <Preloader reducedMotion={reducedMotion} />
         <MagneticCursor reducedMotion={reducedMotion} />
+        {bridgeKey > 0 && (
+          <div key={`bridge-${bridgeKey}`} className="cinema-bridge-veil" aria-hidden="true" />
+        )}
 
-        <ArchitecturalScene
+        {sceneReady && (
+          <Suspense fallback={null}>
+            <ArchitecturalScene
+              activeScene={activeScene}
+              doorsOpen={doorsOpen}
+              hallwayProgress={hallwayProgress}
+              selectedSkillId={selectedSkillId}
+              activeProjectId={activeProjectId}
+              onOpenEntranceDoors={handleEnterExperience}
+              onSelectRoom={handleNavigate}
+              onSelectSkill={setSelectedSkillId}
+              onSelectProject={setActiveProjectId}
+              reducedMotion={reducedMotion}
+              webGLSupported={webGLSupported}
+              isMobile={isMobile}
+            />
+          </Suspense>
+        )}
+
+        <Navbar
           activeScene={activeScene}
-          doorsOpen={doorsOpen}
-          hallwayProgress={hallwayProgress}
-          selectedSkillId={selectedSkillId}
-          activeProjectId={activeProjectId}
-          onOpenEntranceDoors={handleEnterExperience}
-          onSelectRoom={handleNavigate}
-          onSelectSkill={setSelectedSkillId}
-          onSelectProject={setActiveProjectId}
+          onNavigate={handleNavigate}
+          onPreloadScene={preloadScene}
+          visible={activeScene !== 'landing' || introComplete || reducedMotion}
           reducedMotion={reducedMotion}
-          webGLSupported={webGLSupported}
-          isMobile={isMobile}
         />
-
-        <Navbar activeScene={activeScene} onNavigate={handleNavigate} reducedMotion={reducedMotion} />
 
         <main className="ui-layer">
           <AnimatePresence mode="wait">
@@ -176,38 +220,48 @@ export default function App() {
               <LandingHero
                 key="landing-hero"
                 onEnterExperience={handleEnterExperience}
+                onPreloadScene={preloadScene}
                 onJumpToProjects={() => handleNavigate('projects')}
                 onJumpToContact={() => handleNavigate('contact')}
+                skipInitialIntro={hasPlayedIntro}
+                onIntroComplete={(done) => {
+                  setIntroComplete(done);
+                  if (done) setHasPlayedIntro(true);
+                }}
                 reducedMotion={reducedMotion}
               />
             )}
 
             {(activeScene === 'entrance' || activeScene === 'hallway') && (
-              <HallwayHUD
-                key="hallway-hud"
-                activeScene={activeScene}
-                hallwayProgress={hallwayProgress}
-                onSetProgress={setHallwayProgress}
-                onSelectRoom={handleNavigate}
-                onReturnEntrance={() => handleNavigate('landing')}
-                reducedMotion={reducedMotion}
-              />
+              <Suspense key="hallway-hud-suspense" fallback={null}>
+                <HallwayHUD
+                  key="hallway-hud"
+                  activeScene={activeScene}
+                  hallwayProgress={hallwayProgress}
+                  onSetProgress={setHallwayProgress}
+                  onSelectRoom={handleNavigate}
+                  onReturnEntrance={() => handleNavigate('landing')}
+                  reducedMotion={reducedMotion}
+                />
+              </Suspense>
             )}
 
             {['about', 'skills', 'projects', 'achievements', 'contact'].includes(
               activeScene
             ) && (
-              <RoomPanels
-                key={`room-${activeScene}`}
-                activeScene={activeScene}
-                selectedSkillId={selectedSkillId}
-                onSelectSkill={setSelectedSkillId}
-                activeProjectId={activeProjectId}
-                onSelectProject={setActiveProjectId}
-                onBackToHallway={() => setActiveScene('hallway')}
-                onReturnEntrance={() => handleNavigate('landing')}
-                reducedMotion={reducedMotion}
-              />
+              <Suspense key={`room-suspense-${activeScene}`} fallback={null}>
+                <RoomPanels
+                  key={`room-${activeScene}`}
+                  activeScene={activeScene}
+                  selectedSkillId={selectedSkillId}
+                  onSelectSkill={setSelectedSkillId}
+                  activeProjectId={activeProjectId}
+                  onSelectProject={setActiveProjectId}
+                  onBackToHallway={() => setActiveScene('hallway')}
+                  onReturnEntrance={() => handleNavigate('landing')}
+                  reducedMotion={reducedMotion}
+                />
+              </Suspense>
             )}
           </AnimatePresence>
         </main>

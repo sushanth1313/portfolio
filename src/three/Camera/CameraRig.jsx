@@ -227,20 +227,26 @@ export function CameraRig({
     const targetX = -12 - 0.4 - Math.cos(angle) * radius;
     const targetZ = -18 + Math.sin(angle) * radius;
 
-    gsap.to(desiredLookRef.current, {
+    const lookTween = gsap.to(desiredLookRef.current, {
       x: targetX,
       y: 1.94,
       z: targetZ,
       duration: reducedMotion ? 0.01 : 0.85,
       ease: 'power3.out',
+      overwrite: 'auto',
     });
-    gsap.to(basePosRef.current, {
+    const posTween = gsap.to(basePosRef.current, {
       x: -7.4 - Math.abs(Math.sin(angle)) * 0.45,
       y: 1.94,
       z: -18 + Math.sin(angle) * 1.15,
       duration: reducedMotion ? 0.01 : 0.9,
       ease: 'power3.out',
+      overwrite: 'auto',
     });
+    return () => {
+      lookTween.kill();
+      posTween.kill();
+    };
   }, [activeScene, activeProjectId, reducedMotion]);
 
   // Smooth lookAt pan toward selected 3D skill structure inside SkillsRoom
@@ -253,13 +259,15 @@ export function CameraRig({
     const targetX = 11 + 0.2 + Math.cos(angle) * radius;
     const targetZ = -12 + Math.sin(angle) * radius;
 
-    gsap.to(desiredLookRef.current, {
+    const lookTween = gsap.to(desiredLookRef.current, {
       x: targetX,
       y: 1.88,
       z: targetZ,
       duration: reducedMotion ? 0.01 : 0.78,
       ease: 'power3.out',
+      overwrite: 'auto',
     });
+    return () => lookTween.kill();
   }, [activeScene, selectedSkillId, reducedMotion]);
 
   useFrame((state, delta) => {

@@ -1,4 +1,4 @@
-import React, { useMemo, useRef } from 'react';
+import React, { memo, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 
@@ -44,7 +44,7 @@ const FRAGMENT_SHADER = /* glsl */ `
  * Lightweight custom GLSL volumetric architectural skylight shaft.
  * Additive blending, zero depth-write, negligible GPU overhead.
  */
-export function VolumetricLightBeam({
+export const VolumetricLightBeam = memo(function VolumetricLightBeam({
   position = [0, 3.0, 0],
   topRadius = 1.2,
   bottomRadius = 2.4,
@@ -84,4 +84,4 @@ export function VolumetricLightBeam({
       />
     </mesh>
   );
-}
+});

@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 
 /**
- * Minimal Monochrome Architectural Cursor Follower (desktop fine-pointer only).
- * Expands softly with a crisp metallic ring when hovering buttons, links, or cards.
+ * Refined Monochrome Editorial Cursor Follower (desktop fine-pointer only).
+ * Provides subtle ring expansion on interactive controls and understated studio
+ * framing feedback over the editorial portrait.
  */
 export function MagneticCursor({ reducedMotion = false }) {
   const dotRef = useRef(null);
@@ -34,13 +35,29 @@ export function MagneticCursor({ reducedMotion = false }) {
       if (ringRef.current) {
         ringRef.current.style.opacity = '1';
       }
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(tick);
+      }
     };
 
     const onOver = (e) => {
       const interactive = e.target?.closest?.('a, button, [role="button"], .project-pill, .skill-tab');
+      const portrait = e.target?.closest?.('.hero-real-photo-stage');
       if (ringRef.current) {
         ringRef.current.classList.toggle('is-active', Boolean(interactive));
+        ringRef.current.classList.toggle('is-portrait', !interactive && Boolean(portrait));
       }
+      if (dotRef.current) {
+        dotRef.current.classList.toggle('is-active', Boolean(interactive));
+      }
+    };
+
+    const onDown = () => {
+      if (ringRef.current) ringRef.current.classList.add('is-pressed');
+    };
+
+    const onUp = () => {
+      if (ringRef.current) ringRef.current.classList.remove('is-pressed');
     };
 
     const onLeave = () => {
@@ -49,8 +66,19 @@ export function MagneticCursor({ reducedMotion = false }) {
     };
 
     const tick = () => {
-      ringX += (mouseX - ringX) * 0.18;
-      ringY += (mouseY - ringY) * 0.18;
+      const dx = mouseX - ringX;
+      const dy = mouseY - ringY;
+      if (Math.abs(dx) < 0.1 && Math.abs(dy) < 0.1) {
+        ringX = mouseX;
+        ringY = mouseY;
+        if (ringRef.current) {
+          ringRef.current.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
+        }
+        rafId = null;
+        return;
+      }
+      ringX += dx * 0.16;
+      ringY += dy * 0.16;
       if (ringRef.current) {
         ringRef.current.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
       }
@@ -59,14 +87,17 @@ export function MagneticCursor({ reducedMotion = false }) {
 
     window.addEventListener('mousemove', onMove, { passive: true });
     window.addEventListener('mouseover', onOver, { passive: true });
+    window.addEventListener('mousedown', onDown, { passive: true });
+    window.addEventListener('mouseup', onUp, { passive: true });
     document.addEventListener('mouseleave', onLeave);
-    rafId = window.requestAnimationFrame(tick);
 
     return () => {
       window.removeEventListener('mousemove', onMove);
       window.removeEventListener('mouseover', onOver);
+      window.removeEventListener('mousedown', onDown);
+      window.removeEventListener('mouseup', onUp);
       document.removeEventListener('mouseleave', onLeave);
-      if (rafId) window.cancelAnimationFrame(rafId);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
     };
   }, [enabled]);
 
